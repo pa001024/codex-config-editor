@@ -12,6 +12,9 @@
   .rjsf-form label {
     @apply block text-sm font-medium text-zinc-700 mb-1;
   }
+  .rjsf-form label.rjsf-checkbox-label {
+    @apply mb-0 flex items-center font-normal text-zinc-900;
+  }
   .rjsf-form input[type="text"],
   .rjsf-form input[type="number"],
   .rjsf-form input[type="url"],
