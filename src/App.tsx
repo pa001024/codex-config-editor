@@ -1,12 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
-import Form from '@rjsf/core';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import Form, { getDefaultRegistry } from '@rjsf/core';
 import validator from '@rjsf/validator-ajv8';
-import {
-  ariaDescribedByIds,
-  enumOptionsIndexForValue,
-  enumOptionsValueForIndex,
-  type WidgetProps,
-} from '@rjsf/utils';
+import type { FieldProps } from '@rjsf/utils';
 import * as toml from '@iarna/toml';
 import { Download, Upload, RefreshCw, AlertCircle } from 'lucide-react';
 
@@ -15,8 +10,17 @@ function deriveSchemaOptionTitle(option: any, index: number) {
     return option.title;
   }
 
-  if (Array.isArray(option?.enum) && option.enum.length === 1) {
-    return String(option.enum[0]);
+  if (Array.isArray(option?.enum) && option.enum.length > 0) {
+    if (option.enum.length === 1) {
+      return String(option.enum[0]);
+    }
+
+    const values = option.enum.map((value: unknown) => String(value));
+    if (values.length <= 3) {
+      return values.join(', ');
+    }
+
+    return `${values.slice(0, 3).join(', ')}, …`;
   }
 
   if (option && 'const' in option) {
@@ -37,93 +41,181 @@ function deriveSchemaOptionTitle(option: any, index: number) {
     }
   }
 
+  if (option?.type === 'array') {
+    const itemType =
+      typeof option.items?.type === 'string'
+        ? option.items.type
+        : Array.isArray(option.items?.enum) && option.items.enum.length > 0
+          ? 'enum'
+          : undefined;
+    return itemType ? `${itemType}[]` : 'array';
+  }
+
+  if (typeof option?.type === 'string') {
+    return option.type;
+  }
+
   return `Option ${index + 1}`;
 }
 
-function getSelectWidgetValue(event: React.SyntheticEvent<HTMLSelectElement>, multiple: boolean) {
-  if (multiple) {
-    return Array.from(event.currentTarget.options as HTMLCollectionOf<HTMLOptionElement>)
-      .filter((option) => option.selected)
-      .map((option) => option.value);
+function resolvePointer(rootSchema: any, ref: string) {
+  if (!ref.startsWith('#/')) {
+    return undefined;
   }
 
-  return event.currentTarget.value;
+  return ref
+    .slice(2)
+    .split('/')
+    .reduce((current, segment) => current?.[segment], rootSchema);
 }
 
-function CompatSelectWidget(props: WidgetProps) {
+function resolveDisplaySchema(schema: any, rootSchema: any): any {
+  if (!schema || typeof schema !== 'object') {
+    return schema;
+  }
+
+  let resolved = schema;
+
+  if (typeof resolved.$ref === 'string') {
+    const dereferenced = resolvePointer(rootSchema, resolved.$ref);
+    if (dereferenced && typeof dereferenced === 'object') {
+      const { $ref: _ref, ...localRest } = resolved;
+      resolved = {
+        ...resolveDisplaySchema(dereferenced, rootSchema),
+        ...localRest,
+      };
+    }
+  }
+
+  if (Array.isArray(resolved.allOf) && resolved.allOf.length > 0) {
+    const merged = resolved.allOf.reduce((acc: any, entry: any) => {
+      const next = resolveDisplaySchema(entry, rootSchema);
+      return next && typeof next === 'object' ? { ...acc, ...next } : acc;
+    }, {});
+
+    const { allOf: _allOf, ...rest } = resolved;
+    resolved = {
+      ...merged,
+      ...rest,
+    };
+  }
+
+  return resolved;
+}
+
+function extractStringEnumSuggestions(schema: any): string[] {
+  if (!schema || typeof schema !== 'object') {
+    return [];
+  }
+
+  if (Array.isArray(schema.enum)) {
+    return schema.enum.map((value: unknown) => String(value));
+  }
+
+  if (Array.isArray(schema.oneOf)) {
+    return schema.oneOf.flatMap((option: any) => extractStringEnumSuggestions(option));
+  }
+
+  if (Array.isArray(schema.anyOf)) {
+    return schema.anyOf.flatMap((option: any) => extractStringEnumSuggestions(option));
+  }
+
+  return [];
+}
+
+function FileOpenerField(props: FieldProps) {
   const {
-    schema,
-    id,
-    options,
-    value,
-    required,
-    disabled,
-    readonly,
-    multiple = false,
-    autofocus = false,
+    fieldPathId,
+    formData,
     onChange,
     onBlur,
     onFocus,
-    placeholder,
-    htmlName,
+    disabled,
+    readonly,
+    autofocus,
+    registry,
+    schema,
   } = props;
 
-  const { enumOptions, enumDisabled, emptyValue: optEmptyVal } = options;
-  const emptyValue = multiple ? [] : '';
-  const schemaOptions = Array.isArray(schema.oneOf) ? schema.oneOf : Array.isArray(schema.anyOf) ? schema.anyOf : [];
-  const resolvedEnumOptions = Array.isArray(enumOptions)
-    ? enumOptions.map((option, index) => {
-        const isGenericLabel = typeof option.label === 'string' && /^Option \d+$/i.test(option.label);
-        if (!isGenericLabel) {
-          return option;
-        }
-
-        return {
-          ...option,
-          label: deriveSchemaOptionTitle(schemaOptions[index], index),
-        };
-      })
-    : [];
-
-  const selectedIndexes = enumOptionsIndexForValue(value, resolvedEnumOptions, multiple);
-  const showPlaceholderOption = !multiple && schema.default === undefined;
+  const inputId = fieldPathId.$id;
+  const displaySchema = resolveDisplaySchema(schema, registry.rootSchema);
+  const suggestions = Array.from(new Set(extractStringEnumSuggestions(displaySchema)));
 
   return (
-    <select
-      id={id}
-      name={htmlName || id}
-      multiple={multiple}
-      role="combobox"
-      className="form-control"
-      value={typeof selectedIndexes === 'undefined' ? emptyValue : selectedIndexes}
-      required={required}
-      disabled={disabled || readonly}
-      autoFocus={autofocus}
-      onBlur={(event) => {
-        const newValue = getSelectWidgetValue(event, multiple);
-        onBlur(id, enumOptionsValueForIndex(newValue, resolvedEnumOptions, optEmptyVal));
-      }}
-      onFocus={(event) => {
-        const newValue = getSelectWidgetValue(event, multiple);
-        onFocus(id, enumOptionsValueForIndex(newValue, resolvedEnumOptions, optEmptyVal));
-      }}
-      onChange={(event) => {
-        const newValue = getSelectWidgetValue(event, multiple);
-        onChange(enumOptionsValueForIndex(newValue, resolvedEnumOptions, optEmptyVal));
-      }}
-      aria-describedby={ariaDescribedByIds(id)}
-    >
-      {showPlaceholderOption && <option value="">{placeholder}</option>}
-      {resolvedEnumOptions.map(({ value, label }, index) => {
-        const isOptionDisabled = enumDisabled && enumDisabled.includes(value);
-        return (
-          <option key={index} value={String(index)} disabled={isOptionDisabled}>
-            {label}
-          </option>
-        );
-      })}
-    </select>
+    <div className="space-y-2">
+      <input
+        id={inputId}
+        type="text"
+        value={typeof formData === 'string' ? formData : ''}
+        disabled={disabled || readonly}
+        autoFocus={autofocus}
+        placeholder={suggestions[0] ?? ''}
+        onChange={(event) => {
+          const nextValue = event.currentTarget.value.trim();
+          onChange(nextValue ? nextValue : undefined, [], undefined, inputId);
+        }}
+        onBlur={(event) => {
+          onBlur(inputId, event.currentTarget.value);
+        }}
+        onFocus={(event) => {
+          onFocus(inputId, event.currentTarget.value);
+        }}
+        className="w-full px-3 py-2 border border-zinc-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-zinc-900"
+      />
+      {suggestions.length > 0 && (
+        <p className="text-xs text-zinc-500">Suggestions: {suggestions.join(', ')}</p>
+      )}
+    </div>
   );
+}
+
+const DefaultOneOfField = getDefaultRegistry().fields.OneOfField;
+
+function CompatOneOfField(props: FieldProps) {
+  if (props.name === 'file_opener') {
+    return <FileOpenerField {...props} />;
+  }
+
+  return <DefaultOneOfField {...props} />;
+}
+
+function buildCompatUiSchema(schema: any, rootSchema: any): any {
+  const resolvedSchema = resolveDisplaySchema(schema, rootSchema);
+  if (!resolvedSchema || typeof resolvedSchema !== 'object') {
+    return undefined;
+  }
+
+  const uiSchema: Record<string, any> = {};
+
+  if (resolvedSchema.properties && typeof resolvedSchema.properties === 'object') {
+    for (const [key, childSchema] of Object.entries(resolvedSchema.properties)) {
+      const childUiSchema = buildCompatUiSchema(childSchema, rootSchema);
+      if (childUiSchema && Object.keys(childUiSchema).length > 0) {
+        uiSchema[key] = childUiSchema;
+      }
+    }
+  }
+
+  if (resolvedSchema.items) {
+    const itemsUiSchema = buildCompatUiSchema(resolvedSchema.items, rootSchema);
+    if (itemsUiSchema && Object.keys(itemsUiSchema).length > 0) {
+      uiSchema.items = itemsUiSchema;
+    }
+  }
+
+  for (const combinator of ['oneOf', 'anyOf'] as const) {
+    if (Array.isArray(resolvedSchema[combinator])) {
+      uiSchema[combinator] = resolvedSchema[combinator].map((option: any, index: number) => {
+        const optionUiSchema = buildCompatUiSchema(option, rootSchema) ?? {};
+        return {
+          ...optionUiSchema,
+          'ui:title': deriveSchemaOptionTitle(option, index),
+        };
+      });
+    }
+  }
+
+  return uiSchema;
 }
 
 export default function App() {
@@ -133,6 +225,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uiSchema = useMemo(() => buildCompatUiSchema(schema, schema), [schema]);
 
   const fetchSchema = async (url: string) => {
     setLoading(true);
@@ -278,11 +371,12 @@ export default function App() {
               <div className="prose prose-zinc max-w-none">
                 <Form
                   schema={schema}
+                  uiSchema={uiSchema}
                   validator={validator}
                   formData={formData}
                   onChange={handleFormChange}
                   className="rjsf-form"
-                  widgets={{ SelectWidget: CompatSelectWidget }}
+                  fields={{ FileOpenerField, OneOfField: CompatOneOfField }}
                 >
                   <div className="hidden" />
                 </Form>

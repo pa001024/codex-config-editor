@@ -1,0 +1,931 @@
+- generic [ref=e4]:
+  - banner [ref=e5]:
+    - heading "TOML Config Editor" [level=1] [ref=e6]
+    - paragraph [ref=e7]: Generate a form from a JSON Schema to edit TOML files.
+  - generic [ref=e9]:
+    - generic [ref=e10]:
+      - text: JSON Schema URL
+      - textbox "JSON Schema URL" [ref=e11]:
+        - /placeholder: https://example.com/schema.json
+        - text: https://developers.openai.com/codex/config-schema.json
+    - button "Load Schema" [ref=e19]
+  - generic [ref=e20]:
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - heading "Configuration Form" [level=2] [ref=e23]
+        - generic [ref=e24]:
+          - button "Import TOML" [ref=e25]:
+            - img [ref=e26]
+            - text: Import TOML
+          - button "Export TOML" [ref=e29]:
+            - img [ref=e30]
+            - text: Export TOML
+      - group "ConfigToml" [ref=e36]:
+        - generic [ref=e37]: ConfigToml
+        - generic [ref=e38]: Base config deserialized from ~/.codex/config.toml.
+        - group "agents" [ref=e40]:
+          - generic [ref=e41]: agents
+          - generic [ref=e42]: Agent-related settings (thread limits, etc.).
+          - generic [ref=e43]:
+            - generic [ref=e44]: job_max_runtime_seconds
+            - generic [ref=e45]: Default maximum runtime in seconds for agent job workers.
+            - spinbutton "job_max_runtime_seconds" [ref=e46]
+          - generic [ref=e47]:
+            - generic [ref=e48]: max_depth
+            - generic [ref=e49]: Maximum nesting depth allowed for spawned agent threads. Root sessions start at depth 0.
+            - spinbutton "max_depth" [ref=e50]
+          - generic [ref=e51]:
+            - generic [ref=e52]: max_threads
+            - generic [ref=e53]: Maximum number of agent threads that can be open concurrently. When unset, no limit is enforced.
+            - spinbutton "max_threads" [ref=e54]
+          - paragraph [ref=e56]:
+            - button "Add" [ref=e57]
+        - generic [ref=e59]:
+          - generic [ref=e60]: "Whether the model may request a login shell for shell-based tools. Default to `true` If `true`, the model may request a login shell (`login = true`), and omitting `login` defaults to using a login shell. If `false`, the model can never use a login shell: `login = true` requests are rejected, and omitting `login` defaults to a non-login shell."
+          - generic [ref=e61]:
+            - checkbox "allow_login_shell" [ref=e62]
+            - generic [ref=e63]: allow_login_shell
+        - group "analytics" [ref=e65]:
+          - generic [ref=e66]: analytics
+          - generic [ref=e67]: "When `false`, disables analytics across Codex product surfaces in this machine. Defaults to `true`."
+          - generic [ref=e69]:
+            - generic [ref=e70]: "When `false`, disables analytics across Codex product surfaces in this profile."
+            - generic [ref=e71]:
+              - checkbox "enabled" [ref=e72]
+              - generic [ref=e73]: enabled
+        - generic [ref=e74]:
+          - generic [ref=e75]: approval_policy
+          - generic [ref=e76]: Default approval policy for executing commands.
+          - generic [ref=e77]:
+            - combobox [ref=e79]:
+              - option "untrusted" [selected]
+              - option "on-failure"
+              - option "on-request"
+              - option "reject"
+              - option "never"
+            - generic [ref=e80]:
+              - generic [ref=e81]: untrusted
+              - generic [ref=e82]: "Under this policy, only \"known safe\" commands—as determined by `is_safe_command()`—that **only read files** are auto‑approved. Everything else will ask the user to approve."
+              - combobox "approval_policy untrusted" [ref=e83]:
+                - option [selected]
+                - option "untrusted"
+        - group "apps" [ref=e85]:
+          - generic [ref=e86]: apps
+          - generic [ref=e87]: Settings for app-specific controls.
+          - group "_default" [ref=e89]:
+            - generic [ref=e90]: _default
+            - generic [ref=e91]: Default settings for all apps.
+            - generic [ref=e93]:
+              - generic [ref=e94]: "Whether tools with `destructive_hint = true` are allowed by default."
+              - generic [ref=e95]:
+                - checkbox "destructive_enabled" [ref=e96]
+                - generic [ref=e97]: destructive_enabled
+            - generic [ref=e99]:
+              - generic [ref=e100]: "When `false`, apps are disabled unless overridden by per-app settings."
+              - generic [ref=e101]:
+                - checkbox "enabled" [ref=e102]
+                - generic [ref=e103]: enabled
+            - generic [ref=e105]:
+              - generic [ref=e106]: "Whether tools with `open_world_hint = true` are allowed by default."
+              - generic [ref=e107]:
+                - checkbox "open_world_enabled" [ref=e108]
+                - generic [ref=e109]: open_world_enabled
+          - paragraph [ref=e111]:
+            - button "Add" [ref=e112]
+        - group "audio" [ref=e114]:
+          - generic [ref=e115]: audio
+          - generic [ref=e116]: Machine-local realtime audio device preferences used by realtime voice.
+          - generic [ref=e117]:
+            - generic [ref=e118]: microphone
+            - textbox "microphone" [ref=e119]:
+              - /placeholder: ""
+          - generic [ref=e120]:
+            - generic [ref=e121]: speaker
+            - textbox "speaker" [ref=e122]:
+              - /placeholder: ""
+        - generic [ref=e123]:
+          - generic [ref=e124]: background_terminal_max_timeout
+          - generic [ref=e125]: "Maximum poll window for background terminal output (`write_stdin`), in milliseconds. Default: `300000` (5 minutes)."
+          - spinbutton "background_terminal_max_timeout" [ref=e126]
+        - generic [ref=e127]:
+          - generic [ref=e128]: chatgpt_base_url
+          - generic [ref=e129]: Base URL for requests to ChatGPT (as opposed to the OpenAI API).
+          - textbox "chatgpt_base_url" [ref=e130]:
+            - /placeholder: ""
+        - generic [ref=e132]:
+          - generic [ref=e133]: "When `true`, checks for Codex updates on startup and surfaces update prompts. Set to `false` only if your Codex updates are centrally managed. Defaults to `true`."
+          - generic [ref=e134]:
+            - checkbox "check_for_update_on_startup" [ref=e135]
+            - generic [ref=e136]: check_for_update_on_startup
+        - generic [ref=e137]:
+          - generic [ref=e138]: cli_auth_credentials_store
+          - generic [ref=e139]: "Preferred backend for storing CLI auth credentials. file (default): Use a file in the Codex home directory. keyring: Use an OS-specific keyring service. auto: Use the keyring if available, otherwise use a file."
+        - generic [ref=e140]:
+          - generic [ref=e141]: commit_attribution
+          - generic [ref=e142]: Optional commit attribution text for commit message co-author trailers. Set to an empty string to disable automatic commit attribution.
+          - textbox "commit_attribution" [ref=e143]:
+            - /placeholder: ""
+        - generic [ref=e144]:
+          - generic [ref=e145]: compact_prompt
+          - generic [ref=e146]: Compact prompt used for history compaction.
+          - textbox "compact_prompt" [ref=e147]:
+            - /placeholder: ""
+        - generic [ref=e148]:
+          - generic [ref=e149]: developer_instructions
+          - generic [ref=e150]: "Developer instructions inserted as a `developer` role message."
+          - textbox "developer_instructions" [ref=e151]:
+            - /placeholder: ""
+        - generic [ref=e153]:
+          - generic [ref=e154]: When true, disables burst-paste detection for typed input entirely. All characters are inserted as they are received, and no buffering or placeholder replacement will occur for fast keypress bursts.
+          - generic [ref=e155]:
+            - checkbox "disable_paste_burst" [ref=e156]
+            - generic [ref=e157]: disable_paste_burst
+        - generic [ref=e158]:
+          - generic [ref=e159]: experimental_compact_prompt_file
+          - generic [ref=e160]: "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem). IMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute."
+          - textbox "experimental_compact_prompt_file" [ref=e161]:
+            - /placeholder: ""
+        - generic [ref=e162]:
+          - generic [ref=e163]: experimental_realtime_ws_backend_prompt
+          - generic [ref=e164]: "Experimental / do not use. Overrides only the realtime conversation websocket transport instructions (the `Op::RealtimeConversation` `/ws` session.update instructions) without changing normal prompts."
+          - textbox "experimental_realtime_ws_backend_prompt" [ref=e165]:
+            - /placeholder: ""
+        - generic [ref=e166]:
+          - generic [ref=e167]: experimental_realtime_ws_base_url
+          - generic [ref=e168]: "Experimental / do not use. Overrides only the realtime conversation websocket transport base URL (the `Op::RealtimeConversation` `/v1/realtime` connection) without changing normal provider HTTP requests."
+          - textbox "experimental_realtime_ws_base_url" [ref=e169]:
+            - /placeholder: ""
+        - generic [ref=e170]:
+          - generic [ref=e171]: experimental_realtime_ws_model
+          - generic [ref=e172]: "Experimental / do not use. Selects the realtime websocket model/snapshot used for the `Op::RealtimeConversation` connection."
+          - textbox "experimental_realtime_ws_model" [ref=e173]:
+            - /placeholder: ""
+        - generic [ref=e176]:
+          - checkbox "experimental_use_freeform_apply_patch" [ref=e177]
+          - generic [ref=e178]: experimental_use_freeform_apply_patch
+        - generic [ref=e181]:
+          - checkbox "experimental_use_unified_exec_tool" [ref=e182]
+          - generic [ref=e183]: experimental_use_unified_exec_tool
+        - group "features" [ref=e185]:
+          - generic [ref=e186]: features
+          - generic [ref=e187]: Centralized feature flags (new). Prefer this over individual toggles.
+          - generic [ref=e190]:
+            - checkbox "apply_patch_freeform" [ref=e191]
+            - generic [ref=e192]: apply_patch_freeform
+          - generic [ref=e195]:
+            - checkbox "apps" [ref=e196]
+            - generic [ref=e197]: apps
+          - generic [ref=e200]:
+            - checkbox "apps_mcp_gateway" [ref=e201]
+            - generic [ref=e202]: apps_mcp_gateway
+          - generic [ref=e205]:
+            - checkbox "artifact" [ref=e206]
+            - generic [ref=e207]: artifact
+          - generic [ref=e210]:
+            - checkbox "child_agents_md" [ref=e211]
+            - generic [ref=e212]: child_agents_md
+          - generic [ref=e215]:
+            - checkbox "codex_git_commit" [ref=e216]
+            - generic [ref=e217]: codex_git_commit
+          - generic [ref=e220]:
+            - checkbox "collab" [ref=e221]
+            - generic [ref=e222]: collab
+          - generic [ref=e225]:
+            - checkbox "collaboration_modes" [ref=e226]
+            - generic [ref=e227]: collaboration_modes
+          - generic [ref=e230]:
+            - checkbox "connectors" [ref=e231]
+            - generic [ref=e232]: connectors
+          - generic [ref=e235]:
+            - checkbox "default_mode_request_user_input" [ref=e236]
+            - generic [ref=e237]: default_mode_request_user_input
+          - generic [ref=e240]:
+            - checkbox "elevated_windows_sandbox" [ref=e241]
+            - generic [ref=e242]: elevated_windows_sandbox
+          - generic [ref=e245]:
+            - checkbox "enable_experimental_windows_sandbox" [ref=e246]
+            - generic [ref=e247]: enable_experimental_windows_sandbox
+          - generic [ref=e250]:
+            - checkbox "enable_request_compression" [ref=e251]
+            - generic [ref=e252]: enable_request_compression
+          - generic [ref=e255]:
+            - checkbox "experimental_use_freeform_apply_patch" [ref=e256]
+            - generic [ref=e257]: experimental_use_freeform_apply_patch
+          - generic [ref=e260]:
+            - checkbox "experimental_use_unified_exec_tool" [ref=e261]
+            - generic [ref=e262]: experimental_use_unified_exec_tool
+          - generic [ref=e265]:
+            - checkbox "experimental_windows_sandbox" [ref=e266]
+            - generic [ref=e267]: experimental_windows_sandbox
+          - generic [ref=e270]:
+            - checkbox "fast_mode" [ref=e271]
+            - generic [ref=e272]: fast_mode
+          - generic [ref=e275]:
+            - checkbox "image_detail_original" [ref=e276]
+            - generic [ref=e277]: image_detail_original
+          - generic [ref=e280]:
+            - checkbox "image_generation" [ref=e281]
+            - generic [ref=e282]: image_generation
+          - generic [ref=e285]:
+            - checkbox "include_apply_patch_tool" [ref=e286]
+            - generic [ref=e287]: include_apply_patch_tool
+          - generic [ref=e290]:
+            - checkbox "js_repl" [ref=e291]
+            - generic [ref=e292]: js_repl
+          - generic [ref=e295]:
+            - checkbox "js_repl_tools_only" [ref=e296]
+            - generic [ref=e297]: js_repl_tools_only
+          - generic [ref=e300]:
+            - checkbox "memories" [ref=e301]
+            - generic [ref=e302]: memories
+          - generic [ref=e305]:
+            - checkbox "memory_tool" [ref=e306]
+            - generic [ref=e307]: memory_tool
+          - generic [ref=e310]:
+            - checkbox "multi_agent" [ref=e311]
+            - generic [ref=e312]: multi_agent
+          - generic [ref=e315]:
+            - checkbox "personality" [ref=e316]
+            - generic [ref=e317]: personality
+          - generic [ref=e320]:
+            - checkbox "plugins" [ref=e321]
+            - generic [ref=e322]: plugins
+          - generic [ref=e325]:
+            - checkbox "powershell_utf8" [ref=e326]
+            - generic [ref=e327]: powershell_utf8
+          - generic [ref=e330]:
+            - checkbox "prevent_idle_sleep" [ref=e331]
+            - generic [ref=e332]: prevent_idle_sleep
+          - generic [ref=e335]:
+            - checkbox "realtime_conversation" [ref=e336]
+            - generic [ref=e337]: realtime_conversation
+          - generic [ref=e340]:
+            - checkbox "remote_models" [ref=e341]
+            - generic [ref=e342]: remote_models
+          - generic [ref=e345]:
+            - checkbox "request_permissions" [ref=e346]
+            - generic [ref=e347]: request_permissions
+          - generic [ref=e350]:
+            - checkbox "request_rule" [ref=e351]
+            - generic [ref=e352]: request_rule
+          - generic [ref=e355]:
+            - checkbox "responses_websockets" [ref=e356]
+            - generic [ref=e357]: responses_websockets
+          - generic [ref=e360]:
+            - checkbox "responses_websockets_v2" [ref=e361]
+            - generic [ref=e362]: responses_websockets_v2
+          - generic [ref=e365]:
+            - checkbox "runtime_metrics" [ref=e366]
+            - generic [ref=e367]: runtime_metrics
+          - generic [ref=e370]:
+            - checkbox "search_tool" [ref=e371]
+            - generic [ref=e372]: search_tool
+          - generic [ref=e375]:
+            - checkbox "shell_snapshot" [ref=e376]
+            - generic [ref=e377]: shell_snapshot
+          - generic [ref=e380]:
+            - checkbox "shell_tool" [ref=e381]
+            - generic [ref=e382]: shell_tool
+          - generic [ref=e385]:
+            - checkbox "shell_zsh_fork" [ref=e386]
+            - generic [ref=e387]: shell_zsh_fork
+          - generic [ref=e390]:
+            - checkbox "skill_env_var_dependency_prompt" [ref=e391]
+            - generic [ref=e392]: skill_env_var_dependency_prompt
+          - generic [ref=e395]:
+            - checkbox "skill_mcp_dependency_install" [ref=e396]
+            - generic [ref=e397]: skill_mcp_dependency_install
+          - generic [ref=e400]:
+            - checkbox "sqlite" [ref=e401]
+            - generic [ref=e402]: sqlite
+          - generic [ref=e405]:
+            - checkbox "steer" [ref=e406]
+            - generic [ref=e407]: steer
+          - generic [ref=e410]:
+            - checkbox "undo" [ref=e411]
+            - generic [ref=e412]: undo
+          - generic [ref=e415]:
+            - checkbox "unified_exec" [ref=e416]
+            - generic [ref=e417]: unified_exec
+          - generic [ref=e420]:
+            - checkbox "use_linux_sandbox_bwrap" [ref=e421]
+            - generic [ref=e422]: use_linux_sandbox_bwrap
+          - generic [ref=e425]:
+            - checkbox "voice_transcription" [ref=e426]
+            - generic [ref=e427]: voice_transcription
+          - generic [ref=e430]:
+            - checkbox "web_search" [ref=e431]
+            - generic [ref=e432]: web_search
+          - generic [ref=e435]:
+            - checkbox "web_search_cached" [ref=e436]
+            - generic [ref=e437]: web_search_cached
+          - generic [ref=e440]:
+            - checkbox "web_search_request" [ref=e441]
+            - generic [ref=e442]: web_search_request
+        - group "feedback" [ref=e444]:
+          - generic [ref=e445]: feedback
+          - generic [ref=e446]: "When `false`, disables feedback collection across Codex product surfaces. Defaults to `true`."
+          - generic [ref=e448]:
+            - generic [ref=e449]: "When `false`, disables the feedback flow across Codex product surfaces."
+            - generic [ref=e450]:
+              - checkbox "enabled" [ref=e451]
+              - generic [ref=e452]: enabled
+        - generic [ref=e453]:
+          - generic [ref=e454]:
+            - combobox "vscode" [ref=e455]
+            - paragraph [ref=e456]: "Suggestions: vscode, vscode-insiders, windsurf, cursor, none"
+          - generic [ref=e457]:
+            - combobox [ref=e459]:
+              - option "vscode, vscode-insiders, windsurf, …" [selected]
+              - option "none"
+            - generic [ref=e460]:
+              - generic [ref=e461]: vscode, vscode-insiders, windsurf, …
+              - combobox "vscode, vscode-insiders, windsurf, …" [ref=e462]:
+                - option [selected]
+                - option "vscode"
+                - option "vscode-insiders"
+                - option "windsurf"
+                - option "cursor"
+        - generic [ref=e463]:
+          - generic [ref=e464]: forced_chatgpt_workspace_id
+          - generic [ref=e465]: When set, restricts ChatGPT login to a specific workspace identifier.
+          - textbox "forced_chatgpt_workspace_id" [ref=e466]:
+            - /placeholder: ""
+        - generic [ref=e467]:
+          - generic [ref=e468]: forced_login_method
+          - generic [ref=e469]: When set, restricts the login mechanism users may use.
+          - combobox "forced_login_method" [ref=e470]:
+            - option "chatgpt" [selected]
+            - option "api"
+        - group "ghost_snapshot" [ref=e472]:
+          - generic [ref=e473]: ghost_snapshot
+          - generic [ref=e474]: Settings for ghost snapshots (used for undo).
+          - generic [ref=e476]:
+            - generic [ref=e477]: Disable all ghost snapshot warning events.
+            - generic [ref=e478]:
+              - checkbox "disable_warnings" [ref=e479]
+              - generic [ref=e480]: disable_warnings
+          - generic [ref=e481]:
+            - generic [ref=e482]: ignore_large_untracked_dirs
+            - generic [ref=e483]: Ignore untracked directories that contain this many files or more. (Still emits a warning unless warnings are disabled.)
+            - spinbutton "ignore_large_untracked_dirs" [ref=e484]
+          - generic [ref=e485]:
+            - generic [ref=e486]: ignore_large_untracked_files
+            - generic [ref=e487]: Exclude untracked files larger than this many bytes from ghost snapshots.
+            - spinbutton "ignore_large_untracked_files" [ref=e488]
+        - generic [ref=e490]:
+          - generic [ref=e491]: "When set to `true`, `AgentReasoning` events will be hidden from the UI/output. Defaults to `false`."
+          - generic [ref=e492]:
+            - checkbox "hide_agent_reasoning" [ref=e493]
+            - generic [ref=e494]: hide_agent_reasoning
+        - group "history" [ref=e496]:
+          - generic [ref=e497]: history
+          - generic [ref=e498]: "Settings that govern if and what will be written to `~/.codex/history.jsonl`."
+          - generic [ref=e499]:
+            - generic [ref=e500]: max_bytes
+            - generic [ref=e501]: If set, the maximum size of the history file in bytes. The oldest entries are dropped once the file exceeds this limit.
+            - spinbutton "max_bytes" [ref=e502]
+          - generic [ref=e503]:
+            - generic [ref=e504]: persistence*
+            - generic [ref=e505]: If true, history entries will not be written to disk.
+        - generic [ref=e506]:
+          - generic [ref=e507]: instructions
+          - generic [ref=e508]: System instructions.
+          - textbox "instructions" [ref=e509]:
+            - /placeholder: ""
+        - group "js_repl_node_module_dirs" [ref=e511]:
+          - generic [ref=e512]: js_repl_node_module_dirs
+          - generic [ref=e513]: "Ordered list of directories to search for Node modules in `js_repl`."
+          - paragraph [ref=e515]:
+            - button "Add" [ref=e516]
+        - generic [ref=e517]:
+          - generic [ref=e518]: js_repl_node_path
+          - generic [ref=e519]: "Optional absolute path to the Node runtime used by `js_repl`."
+          - textbox "js_repl_node_path" [ref=e520]:
+            - /placeholder: ""
+        - generic [ref=e521]:
+          - generic [ref=e522]: log_dir
+          - generic [ref=e523]: "Directory where Codex writes log files, for example `codex-tui.log`. Defaults to `$CODEX_HOME/log`."
+          - textbox "log_dir" [ref=e524]:
+            - /placeholder: ""
+        - generic [ref=e525]:
+          - generic [ref=e526]: mcp_oauth_callback_port
+          - generic [ref=e527]: Optional fixed port for the local HTTP callback server used during MCP OAuth login. When unset, Codex will bind to an ephemeral port chosen by the OS.
+          - spinbutton "mcp_oauth_callback_port" [ref=e528]
+        - generic [ref=e529]:
+          - generic [ref=e530]: mcp_oauth_callback_url
+          - generic [ref=e531]: "Optional redirect URI to use during MCP OAuth login. When set, this URI is used in the OAuth authorization request instead of the local listener address. The local callback listener still binds to 127.0.0.1 (using `mcp_oauth_callback_port` when provided)."
+          - textbox "mcp_oauth_callback_url" [ref=e532]:
+            - /placeholder: ""
+        - generic [ref=e533]:
+          - generic [ref=e534]: mcp_oauth_credentials_store
+          - generic [ref=e535]: "Preferred backend for storing MCP OAuth credentials. keyring: Use an OS-specific keyring service. https://github.com/openai/codex/blob/main/codex-rs/rmcp-client/src/oauth.rs#L2 file: Use a file in the Codex home directory. auto (default): Use the OS-specific keyring service if available, otherwise use a file."
+        - group "mcp_servers" [ref=e537]:
+          - generic [ref=e538]: mcp_servers
+          - generic [ref=e539]: Definition for MCP servers that Codex can reach out to for tool calls.
+          - paragraph [ref=e541]:
+            - button "Add" [ref=e542]
+        - group "memories" [ref=e544]:
+          - generic [ref=e545]: memories
+          - generic [ref=e546]: Memories subsystem settings.
+          - generic [ref=e547]:
+            - generic [ref=e548]: consolidation_model
+            - generic [ref=e549]: Model used for memory consolidation.
+            - textbox "consolidation_model" [ref=e550]:
+              - /placeholder: ""
+          - generic [ref=e551]:
+            - generic [ref=e552]: extract_model
+            - generic [ref=e553]: Model used for thread summarisation.
+            - textbox "extract_model" [ref=e554]:
+              - /placeholder: ""
+          - generic [ref=e556]:
+            - generic [ref=e557]: "When `false`, newly created threads are stored with `memory_mode = \"disabled\"` in the state DB."
+            - generic [ref=e558]:
+              - checkbox "generate_memories" [ref=e559]
+              - generic [ref=e560]: generate_memories
+          - generic [ref=e561]:
+            - generic [ref=e562]: max_raw_memories_for_consolidation
+            - generic [ref=e563]: Maximum number of recent raw memories retained for global consolidation.
+            - spinbutton "max_raw_memories_for_consolidation" [ref=e564]
+          - generic [ref=e565]:
+            - generic [ref=e566]: max_rollout_age_days
+            - generic [ref=e567]: Maximum age of the threads used for memories.
+            - spinbutton "max_rollout_age_days" [ref=e568]
+          - generic [ref=e569]:
+            - generic [ref=e570]: max_rollouts_per_startup
+            - generic [ref=e571]: Maximum number of rollout candidates processed per pass.
+            - spinbutton "max_rollouts_per_startup" [ref=e572]
+          - generic [ref=e573]:
+            - generic [ref=e574]: max_unused_days
+            - generic [ref=e575]: Maximum number of days since a memory was last used before it becomes ineligible for phase 2 selection.
+            - spinbutton "max_unused_days" [ref=e576]
+          - generic [ref=e577]:
+            - generic [ref=e578]: min_rollout_idle_hours
+            - generic [ref=e579]: Minimum idle time between last thread activity and memory creation (hours). > 12h recommended.
+            - spinbutton "min_rollout_idle_hours" [ref=e580]
+          - generic [ref=e582]:
+            - generic [ref=e583]: "When `true`, web searches and MCP tool calls mark the thread `memory_mode` as `\"polluted\"`."
+            - generic [ref=e584]:
+              - checkbox "no_memories_if_mcp_or_web_search" [ref=e585]
+              - generic [ref=e586]: no_memories_if_mcp_or_web_search
+          - generic [ref=e588]:
+            - generic [ref=e589]: "When `false`, skip injecting memory usage instructions into developer prompts."
+            - generic [ref=e590]:
+              - checkbox "use_memories" [ref=e591]
+              - generic [ref=e592]: use_memories
+        - generic [ref=e593]:
+          - generic [ref=e594]: model
+          - generic [ref=e595]: Optional override of model selection.
+          - textbox "model" [ref=e596]:
+            - /placeholder: ""
+        - generic [ref=e597]:
+          - generic [ref=e598]: model_auto_compact_token_limit
+          - generic [ref=e599]: Token usage threshold triggering auto-compaction of conversation history.
+          - spinbutton "model_auto_compact_token_limit" [ref=e600]
+        - generic [ref=e601]:
+          - generic [ref=e602]: model_catalog_json
+          - generic [ref=e603]: "Optional path to a JSON model catalog (applied on startup only). Per-thread `config` overrides are accepted but do not reapply this (no-ops)."
+          - textbox "model_catalog_json" [ref=e604]:
+            - /placeholder: ""
+        - generic [ref=e605]:
+          - generic [ref=e606]: model_context_window
+          - generic [ref=e607]: Size of the context window for the model, in tokens.
+          - spinbutton "model_context_window" [ref=e608]
+        - generic [ref=e609]:
+          - generic [ref=e610]: model_instructions_file
+          - generic [ref=e611]: Optional path to a file containing model instructions that will override the built-in instructions for the selected model. Users are STRONGLY DISCOURAGED from using this field, as deviating from the instructions sanctioned by Codex will likely degrade model performance.
+          - textbox "model_instructions_file" [ref=e612]:
+            - /placeholder: ""
+        - generic [ref=e613]:
+          - generic [ref=e614]: model_provider
+          - generic [ref=e615]: Provider to use from the model_providers map.
+          - textbox "model_provider" [ref=e616]:
+            - /placeholder: ""
+        - group "model_providers" [ref=e618]:
+          - generic [ref=e619]: model_providers
+          - generic [ref=e620]: User-defined provider entries that extend/override the built-in list.
+          - paragraph [ref=e622]:
+            - button "Add" [ref=e623]
+        - generic [ref=e624]:
+          - generic [ref=e625]: model_reasoning_effort
+          - generic [ref=e626]: See https://platform.openai.com/docs/guides/reasoning?api-mode=responses#get-started-with-reasoning
+          - combobox "model_reasoning_effort" [ref=e627]:
+            - option [selected]
+            - option "none"
+            - option "minimal"
+            - option "low"
+            - option "medium"
+            - option "high"
+            - option "xhigh"
+        - generic [ref=e628]:
+          - generic [ref=e629]: model_reasoning_summary
+          - generic [ref=e630]: A summary of the reasoning performed by the model. This can be useful for debugging and understanding the model's reasoning process. See https://platform.openai.com/docs/guides/reasoning?api-mode=responses#reasoning-summaries
+          - generic [ref=e631]:
+            - combobox [ref=e633]:
+              - option "auto, concise, detailed" [selected]
+              - option "none"
+            - generic [ref=e634]:
+              - generic [ref=e635]: auto, concise, detailed
+              - combobox "model_reasoning_summary auto, concise, detailed" [ref=e636]:
+                - option [selected]
+                - option "auto"
+                - option "concise"
+                - option "detailed"
+        - generic [ref=e638]:
+          - generic [ref=e639]: Override to force-enable reasoning summaries for the configured model.
+          - generic [ref=e640]:
+            - checkbox "model_supports_reasoning_summaries" [ref=e641]
+            - generic [ref=e642]: model_supports_reasoning_summaries
+        - generic [ref=e643]:
+          - generic [ref=e644]: model_verbosity
+          - generic [ref=e645]: "Optional verbosity control for GPT-5 models (Responses API `text.verbosity`)."
+          - combobox "model_verbosity" [ref=e646]:
+            - option [selected]
+            - option "low"
+            - option "medium"
+            - option "high"
+        - group "notice" [ref=e648]:
+          - generic [ref=e649]: notice
+          - generic [ref=e650]: "Collection of in-product notices (different from notifications) See [`crate::config::types::Notices`] for more details"
+          - generic [ref=e652]:
+            - generic [ref=e653]: Tracks whether the user has acknowledged the full access warning prompt.
+            - generic [ref=e654]:
+              - checkbox "hide_full_access_warning" [ref=e655]
+              - generic [ref=e656]: hide_full_access_warning
+          - generic [ref=e658]:
+            - generic [ref=e659]: Tracks whether the user has seen the gpt-5.1-codex-max migration prompt
+            - generic [ref=e660]:
+              - checkbox "hide_gpt-5.1-codex-max_migration_prompt" [ref=e661]
+              - generic [ref=e662]: hide_gpt-5.1-codex-max_migration_prompt
+          - generic [ref=e664]:
+            - generic [ref=e665]: Tracks whether the user has seen the model migration prompt
+            - generic [ref=e666]:
+              - checkbox "hide_gpt5_1_migration_prompt" [ref=e667]
+              - generic [ref=e668]: hide_gpt5_1_migration_prompt
+          - generic [ref=e670]:
+            - generic [ref=e671]: Tracks whether the user opted out of the rate limit model switch reminder.
+            - generic [ref=e672]:
+              - checkbox "hide_rate_limit_model_nudge" [ref=e673]
+              - generic [ref=e674]: hide_rate_limit_model_nudge
+          - generic [ref=e676]:
+            - generic [ref=e677]: Tracks whether the user has acknowledged the Windows world-writable directories warning.
+            - generic [ref=e678]:
+              - checkbox "hide_world_writable_warning" [ref=e679]
+              - generic [ref=e680]: hide_world_writable_warning
+          - group "model_migrations" [ref=e682]:
+            - generic [ref=e683]: model_migrations
+            - generic [ref=e684]: Tracks acknowledged model migrations as old->new model slug mappings.
+            - paragraph [ref=e686]:
+              - button "Add" [ref=e687]
+        - group "notify" [ref=e689]:
+          - generic [ref=e690]: notify
+          - generic [ref=e691]: Optional external command to spawn for end-user notifications.
+          - paragraph [ref=e693]:
+            - button "Add" [ref=e694]
+        - generic [ref=e695]:
+          - generic [ref=e696]: oss_provider
+          - generic [ref=e697]: Preferred OSS provider for local models, e.g. "lmstudio" or "ollama".
+          - textbox "oss_provider" [ref=e698]:
+            - /placeholder: ""
+        - group "otel" [ref=e700]:
+          - generic [ref=e701]: otel
+          - generic [ref=e702]: OTEL configuration.
+          - generic [ref=e703]:
+            - generic [ref=e704]: environment
+            - generic [ref=e705]: Mark traces with environment (dev, staging, prod, test). Defaults to dev.
+            - textbox "environment" [ref=e706]:
+              - /placeholder: ""
+          - generic [ref=e707]:
+            - generic [ref=e708]: exporter
+            - generic [ref=e709]: Optional log exporter
+            - generic [ref=e710]:
+              - combobox [ref=e712]:
+                - option "none, statsig" [selected]
+                - option "otlp-http"
+                - option "otlp-grpc"
+              - generic [ref=e713]:
+                - generic [ref=e714]: none, statsig
+                - combobox "exporter none, statsig" [ref=e715]:
+                  - option [selected]
+                  - option "none"
+                  - option "statsig"
+          - generic [ref=e717]:
+            - generic [ref=e718]: Log user prompt in traces
+            - generic [ref=e719]:
+              - checkbox "log_user_prompt" [ref=e720]
+              - generic [ref=e721]: log_user_prompt
+          - generic [ref=e722]:
+            - generic [ref=e723]: metrics_exporter
+            - generic [ref=e724]: Optional metrics exporter
+            - generic [ref=e725]:
+              - combobox [ref=e727]:
+                - option "none, statsig" [selected]
+                - option "otlp-http"
+                - option "otlp-grpc"
+              - generic [ref=e728]:
+                - generic [ref=e729]: none, statsig
+                - combobox "metrics_exporter none, statsig" [ref=e730]:
+                  - option [selected]
+                  - option "none"
+                  - option "statsig"
+          - generic [ref=e731]:
+            - generic [ref=e732]: trace_exporter
+            - generic [ref=e733]: Optional trace exporter
+            - generic [ref=e734]:
+              - combobox [ref=e736]:
+                - option "none, statsig" [selected]
+                - option "otlp-http"
+                - option "otlp-grpc"
+              - generic [ref=e737]:
+                - generic [ref=e738]: none, statsig
+                - combobox "trace_exporter none, statsig" [ref=e739]:
+                  - option [selected]
+                  - option "none"
+                  - option "statsig"
+        - group "permissions" [ref=e741]:
+          - generic [ref=e742]: permissions
+          - generic [ref=e743]: Nested permissions settings.
+          - group "network" [ref=e745]:
+            - generic [ref=e746]: network
+            - generic [ref=e747]: "Network proxy settings from `[permissions.network]`. User config can enable the proxy; managed requirements may still constrain values."
+            - generic [ref=e748]:
+              - generic [ref=e749]: admin_url
+              - textbox "admin_url" [ref=e750]:
+                - /placeholder: ""
+            - generic [ref=e753]:
+              - checkbox "allow_local_binding" [ref=e754]
+              - generic [ref=e755]: allow_local_binding
+            - group "allow_unix_sockets" [ref=e757]:
+              - generic [ref=e758]: allow_unix_sockets
+              - paragraph [ref=e760]:
+                - button "Add" [ref=e761]
+            - generic [ref=e764]:
+              - checkbox "allow_upstream_proxy" [ref=e765]
+              - generic [ref=e766]: allow_upstream_proxy
+            - group "allowed_domains" [ref=e768]:
+              - generic [ref=e769]: allowed_domains
+              - paragraph [ref=e771]:
+                - button "Add" [ref=e772]
+            - generic [ref=e775]:
+              - checkbox "dangerously_allow_all_unix_sockets" [ref=e776]
+              - generic [ref=e777]: dangerously_allow_all_unix_sockets
+            - generic [ref=e780]:
+              - checkbox "dangerously_allow_non_loopback_admin" [ref=e781]
+              - generic [ref=e782]: dangerously_allow_non_loopback_admin
+            - generic [ref=e785]:
+              - checkbox "dangerously_allow_non_loopback_proxy" [ref=e786]
+              - generic [ref=e787]: dangerously_allow_non_loopback_proxy
+            - group "denied_domains" [ref=e789]:
+              - generic [ref=e790]: denied_domains
+              - paragraph [ref=e792]:
+                - button "Add" [ref=e793]
+            - generic [ref=e796]:
+              - checkbox "enable_socks5" [ref=e797]
+              - generic [ref=e798]: enable_socks5
+            - generic [ref=e801]:
+              - checkbox "enable_socks5_udp" [ref=e802]
+              - generic [ref=e803]: enable_socks5_udp
+            - generic [ref=e806]:
+              - checkbox "enabled" [ref=e807]
+              - generic [ref=e808]: enabled
+            - generic [ref=e809]:
+              - generic [ref=e810]: mode
+              - combobox "mode" [ref=e811]:
+                - option [selected]
+                - option "limited"
+                - option "full"
+            - generic [ref=e812]:
+              - generic [ref=e813]: proxy_url
+              - textbox "proxy_url" [ref=e814]:
+                - /placeholder: ""
+            - generic [ref=e815]:
+              - generic [ref=e816]: socks_url
+              - textbox "socks_url" [ref=e817]:
+                - /placeholder: ""
+        - generic [ref=e818]:
+          - generic [ref=e819]: personality
+          - generic [ref=e820]: Optionally specify a personality for the model
+          - combobox "personality" [ref=e821]:
+            - option [selected]
+            - option "none"
+            - option "friendly"
+            - option "pragmatic"
+        - generic [ref=e822]:
+          - generic [ref=e823]: plan_mode_reasoning_effort
+          - generic [ref=e824]: See https://platform.openai.com/docs/guides/reasoning?api-mode=responses#get-started-with-reasoning
+          - combobox "plan_mode_reasoning_effort" [ref=e825]:
+            - option [selected]
+            - option "none"
+            - option "minimal"
+            - option "low"
+            - option "medium"
+            - option "high"
+            - option "xhigh"
+        - group "plugins" [ref=e827]:
+          - generic [ref=e828]: plugins
+          - generic [ref=e829]: User-level plugin config entries keyed by plugin name.
+          - paragraph [ref=e831]:
+            - button "Add" [ref=e832]
+        - generic [ref=e833]:
+          - generic [ref=e834]: profile
+          - generic [ref=e835]: "Profile to use from the `profiles` map."
+          - textbox "profile" [ref=e836]:
+            - /placeholder: ""
+        - group "profiles" [ref=e838]:
+          - generic [ref=e839]: profiles
+          - generic [ref=e840]: Named profiles to facilitate switching between different configurations.
+          - paragraph [ref=e842]:
+            - button "Add" [ref=e843]
+        - group "project_doc_fallback_filenames" [ref=e845]:
+          - generic [ref=e846]: project_doc_fallback_filenames
+          - generic [ref=e847]: Ordered list of fallback filenames to look for when AGENTS.md is missing.
+          - paragraph [ref=e849]:
+            - button "Add" [ref=e850]
+        - generic [ref=e851]:
+          - generic [ref=e852]: project_doc_max_bytes
+          - generic [ref=e853]: Maximum number of bytes to include from an AGENTS.md project doc file.
+          - spinbutton "project_doc_max_bytes" [ref=e854]
+        - group "project_root_markers" [ref=e856]:
+          - generic [ref=e857]: project_root_markers
+          - generic [ref=e858]: "Markers used to detect the project root when searching parent directories for `.codex` folders. Defaults to [\".git\"] when unset."
+          - paragraph [ref=e860]:
+            - button "Add" [ref=e861]
+        - group "projects" [ref=e863]:
+          - generic [ref=e864]: projects
+          - paragraph [ref=e866]:
+            - button "Add" [ref=e867]
+        - generic [ref=e868]:
+          - generic [ref=e869]: review_model
+          - generic [ref=e870]: "Review model override used by the `/review` feature."
+          - textbox "review_model" [ref=e871]:
+            - /placeholder: ""
+        - generic [ref=e872]:
+          - generic [ref=e873]: sandbox_mode
+          - generic [ref=e874]: Sandbox mode to use.
+          - combobox "sandbox_mode" [ref=e875]:
+            - option [selected]
+            - option "read-only"
+            - option "workspace-write"
+            - option "danger-full-access"
+        - group "sandbox_workspace_write" [ref=e877]:
+          - generic [ref=e878]: sandbox_workspace_write
+          - generic [ref=e879]: "Sandbox configuration to apply if `sandbox` is `WorkspaceWrite`."
+          - generic [ref=e882]:
+            - checkbox "exclude_slash_tmp" [ref=e883]
+            - generic [ref=e884]: exclude_slash_tmp
+          - generic [ref=e887]:
+            - checkbox "exclude_tmpdir_env_var" [ref=e888]
+            - generic [ref=e889]: exclude_tmpdir_env_var
+          - generic [ref=e892]:
+            - checkbox "network_access" [ref=e893]
+            - generic [ref=e894]: network_access
+          - group "writable_roots" [ref=e896]:
+            - generic [ref=e897]: writable_roots
+            - paragraph [ref=e899]:
+              - button "Add" [ref=e900]
+        - generic [ref=e901]:
+          - generic [ref=e902]: service_tier
+          - generic [ref=e903]: "Optional explicit service tier preference for new turns (`fast` or `flex`)."
+          - combobox "service_tier" [ref=e904]:
+            - option [selected]
+            - option "fast"
+            - option "flex"
+        - group "shell_environment_policy" [ref=e906]:
+          - generic [ref=e907]: shell_environment_policy
+          - generic [ref=e908]: "Policy for building the `env` when spawning a process via either the `shell` or `local_shell` tool."
+          - group "exclude" [ref=e910]:
+            - generic [ref=e911]: exclude
+            - generic [ref=e912]: List of regular expressions.
+            - paragraph [ref=e914]:
+              - button "Add" [ref=e915]
+          - generic [ref=e918]:
+            - checkbox "experimental_use_profile" [ref=e919]
+            - generic [ref=e920]: experimental_use_profile
+          - generic [ref=e923]:
+            - checkbox "ignore_default_excludes" [ref=e924]
+            - generic [ref=e925]: ignore_default_excludes
+          - group "include_only" [ref=e927]:
+            - generic [ref=e928]: include_only
+            - generic [ref=e929]: List of regular expressions.
+            - paragraph [ref=e931]:
+              - button "Add" [ref=e932]
+          - generic [ref=e934]: inherit
+          - group "set" [ref=e936]:
+            - generic [ref=e937]: set
+            - paragraph [ref=e939]:
+              - button "Add" [ref=e940]
+        - generic [ref=e942]:
+          - generic [ref=e943]: "When set to `true`, `AgentReasoningRawContentEvent` events will be shown in the UI/output. Defaults to `false`."
+          - generic [ref=e944]:
+            - checkbox "show_raw_agent_reasoning" [ref=e945]
+            - generic [ref=e946]: show_raw_agent_reasoning
+        - group "skills" [ref=e948]:
+          - generic [ref=e949]: skills
+          - generic [ref=e950]: User-level skill config entries keyed by SKILL.md path.
+          - group "config" [ref=e952]:
+            - generic [ref=e953]: config
+            - paragraph [ref=e955]:
+              - button "Add" [ref=e956]
+        - generic [ref=e957]:
+          - generic [ref=e958]: sqlite_home
+          - generic [ref=e959]: "Directory where Codex stores the SQLite state DB. Defaults to `$CODEX_SQLITE_HOME` when set. Otherwise uses `$CODEX_HOME`."
+          - textbox "sqlite_home" [ref=e960]:
+            - /placeholder: ""
+        - generic [ref=e962]:
+          - generic [ref=e963]: Suppress warnings about unstable (under development) features.
+          - generic [ref=e964]:
+            - checkbox "suppress_unstable_features_warning" [ref=e965]
+            - generic [ref=e966]: suppress_unstable_features_warning
+        - generic [ref=e967]:
+          - generic [ref=e968]: tool_output_token_limit
+          - generic [ref=e969]: Token budget applied when storing tool/function outputs in the context manager.
+          - spinbutton "tool_output_token_limit" [ref=e970]
+        - group "tools" [ref=e972]:
+          - generic [ref=e973]: tools
+          - generic [ref=e974]: Nested tools section for feature toggles
+          - generic [ref=e976]:
+            - generic [ref=e977]: "Enable the `view_image` tool that lets the agent attach local images."
+            - generic [ref=e978]:
+              - checkbox "view_image" [ref=e979]
+              - generic [ref=e980]: view_image
+          - generic [ref=e983]:
+            - checkbox "web_search" [ref=e984]
+            - generic [ref=e985]: web_search
+        - group "tui" [ref=e987]:
+          - generic [ref=e988]: tui
+          - generic [ref=e989]: Collection of settings that are specific to the TUI.
+          - generic [ref=e990]:
+            - generic [ref=e991]: alternate_screen
+            - generic [ref=e992]: "Controls whether the TUI uses the terminal's alternate screen buffer. - `auto` (default): Disable alternate screen in Zellij, enable elsewhere. - `always`: Always use alternate screen (original behavior). - `never`: Never use alternate screen (inline mode only, preserves scrollback). Using alternate screen provides a cleaner fullscreen experience but prevents scrollback in terminal multiplexers like Zellij that follow the xterm spec."
+          - generic [ref=e994]:
+            - generic [ref=e995]: "Enable animations (welcome screen, shimmer effects, spinners). Defaults to `true`."
+            - generic [ref=e996]:
+              - checkbox "animations" [ref=e997]
+              - generic [ref=e998]: animations
+          - group "model_availability_nux" [ref=e1000]:
+            - generic [ref=e1001]: model_availability_nux
+            - generic [ref=e1002]: Startup tooltip availability NUX state persisted by the TUI.
+            - paragraph [ref=e1004]:
+              - button "Add" [ref=e1005]
+          - generic [ref=e1006]:
+            - generic [ref=e1007]: notification_method
+            - generic [ref=e1008]: "Notification method to use for unfocused terminal notifications. Defaults to `auto`."
+            - combobox "notification_method" [ref=e1009]:
+              - option "auto" [selected]
+              - option "osc9"
+              - option "bel"
+          - generic [ref=e1010]:
+            - generic [ref=e1011]: notifications
+            - generic [ref=e1012]: "Enable desktop notifications from the TUI when the terminal is unfocused. Defaults to `true`."
+            - generic [ref=e1013]:
+              - combobox [ref=e1015]:
+                - option "boolean" [selected]
+                - option "string[]"
+              - generic [ref=e1018]:
+                - checkbox "notifications boolean" [ref=e1019]
+                - generic [ref=e1020]: boolean
+          - generic [ref=e1022]:
+            - generic [ref=e1023]: "Show startup tooltips in the TUI welcome screen. Defaults to `true`."
+            - generic [ref=e1024]:
+              - checkbox "show_tooltips" [ref=e1025]
+              - generic [ref=e1026]: show_tooltips
+          - group "status_line" [ref=e1028]:
+            - generic [ref=e1029]: status_line
+            - generic [ref=e1030]: "Ordered list of status line item identifiers. When set, the TUI renders the selected items as the status line. When unset, the TUI defaults to: `model-with-reasoning`, `context-remaining`, and `current-dir`."
+            - paragraph [ref=e1032]:
+              - button "Add" [ref=e1033]
+          - generic [ref=e1034]:
+            - generic [ref=e1035]: theme
+            - generic [ref=e1036]: "Syntax highlighting theme name (kebab-case). When set, overrides automatic light/dark theme detection. Use `/theme` in the TUI or see `$CODEX_HOME/themes` for custom themes."
+            - textbox "theme" [ref=e1037]:
+              - /placeholder: ""
+        - generic [ref=e1038]:
+          - generic [ref=e1039]: web_search
+          - generic [ref=e1040]: "Controls the web search tool mode: disabled, cached, or live."
+          - combobox "web_search" [ref=e1041]:
+            - option [selected]
+            - option "disabled"
+            - option "cached"
+            - option "live"
+        - group "windows" [ref=e1043]:
+          - generic [ref=e1044]: windows
+          - generic [ref=e1045]: Windows-specific configuration.
+          - generic [ref=e1046]:
+            - generic [ref=e1047]: sandbox
+            - combobox "sandbox" [ref=e1048]:
+              - option [selected]
+              - option "elevated"
+              - option "unelevated"
+        - generic [ref=e1050]:
+          - generic [ref=e1051]: Tracks whether the Windows onboarding screen has been acknowledged.
+          - generic [ref=e1052]:
+            - checkbox "windows_wsl_setup_acknowledged" [ref=e1053]
+            - generic [ref=e1054]: windows_wsl_setup_acknowledged
+        - generic [ref=e1055]:
+          - generic [ref=e1056]: zsh_path
+          - generic [ref=e1057]: Optional absolute path to patched zsh used by zsh-exec-bridge-backed shell execution.
+          - textbox "zsh_path" [ref=e1058]:
+            - /placeholder: ""
+    - generic [ref=e1059]:
+      - heading "TOML Preview" [level=2] [ref=e1060]
+      - generic [ref=e1062]: "[shell_environment_policy]"

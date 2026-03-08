@@ -1,0 +1,12 @@
+- generic [ref=e4]:
+  - banner [ref=e5]:
+    - heading "TOML Config Editor" [level=1] [ref=e6]
+    - paragraph [ref=e7]: Generate a form from a JSON Schema to edit TOML files.
+  - generic [ref=e9]:
+    - generic [ref=e10]:
+      - text: JSON Schema URL
+      - textbox "JSON Schema URL" [ref=e11]:
+        - /placeholder: https://example.com/schema.json
+        - text: https://developers.openai.com/codex/config-schema.json
+    - button [disabled] [ref=e13]:
+      - img [ref=e14]
