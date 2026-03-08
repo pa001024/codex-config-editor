@@ -1,0 +1,5 @@
+{
+  "name": "TOML Config Editor",
+  "description": "A web app that generates a form from a JSON Schema to edit TOML files, supporting import and export. Uses a backend proxy to bypass CORS.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@layer utilities {
+  .rjsf-form .form-group {
+    @apply mb-4;
+  }
+  .rjsf-form label {
+    @apply block text-sm font-medium text-zinc-700 mb-1;
+  }
+  .rjsf-form input[type="text"],
+  .rjsf-form input[type="number"],
+  .rjsf-form input[type="url"],
+  .rjsf-form select,
+  .rjsf-form textarea {
+    @apply w-full px-3 py-2 border border-zinc-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-zinc-900;
+  }
+  .rjsf-form input[type="checkbox"] {
+    @apply w-4 h-4 text-indigo-600 border-zinc-300 rounded focus:ring-indigo-500;
+  }
+  .rjsf-form .checkbox label {
+    @apply flex items-center gap-2;
+  }
+  .rjsf-form fieldset {
+    @apply border border-zinc-200 rounded-xl p-4 mb-4 bg-zinc-50/50;
+  }
+  .rjsf-form legend {
+    @apply text-lg font-medium text-zinc-900 px-2;
+  }
+  .rjsf-form .help-block {
+    @apply text-xs text-zinc-500 mt-1;
+  }
+  .rjsf-form .btn-add,
+  .rjsf-form .btn-danger,
+  .rjsf-form .array-item-move-up,
+  .rjsf-form .array-item-move-down {
+    @apply px-3 py-1.5 text-sm rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-700;
+  }
+  .rjsf-form .btn-danger {
+    @apply text-red-600 hover:bg-red-50 border-red-200;
+  }
+  .rjsf-form .array-item {
+    @apply flex gap-4 items-start mb-4;
+  }
+  .rjsf-form .array-item-toolbox {
+    @apply flex gap-2 mt-6;
+  }
+}

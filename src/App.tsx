@@ -1,0 +1,190 @@
+import React, { useState, useEffect, useRef } from 'react';
+import Form from '@rjsf/core';
+import validator from '@rjsf/validator-ajv8';
+import * as toml from '@iarna/toml';
+import { Download, Upload, RefreshCw, AlertCircle } from 'lucide-react';
+
+export default function App() {
+  const [schemaUrl, setSchemaUrl] = useState('https://developers.openai.com/codex/config-schema.json');
+  const [schema, setSchema] = useState<any>(null);
+  const [formData, setFormData] = useState<any>({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const fetchSchema = async (url: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/proxy?url=${encodeURIComponent(url)}`);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch schema: ${response.statusText}`);
+      }
+      const data = await response.json();
+      setSchema(data);
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch schema');
+      setSchema(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSchema(schemaUrl);
+  }, []);
+
+  const handleLoadSchema = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchSchema(schemaUrl);
+  };
+
+  const handleFormChange = ({ formData }: any) => {
+    setFormData(formData);
+  };
+
+  const handleExportToml = () => {
+    try {
+      const tomlString = toml.stringify(formData);
+      const blob = new Blob([tomlString], { type: 'application/toml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'config.toml';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setError(`Failed to export TOML: ${err.message}`);
+    }
+  };
+
+  const handleImportToml = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const content = event.target?.result as string;
+        const parsed = toml.parse(content);
+        setFormData(parsed);
+        setError(null);
+      } catch (err: any) {
+        setError(`Failed to parse TOML: ${err.message}`);
+      }
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  return (
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 p-8 font-sans">
+      <div className="max-w-4xl mx-auto space-y-8">
+        <header className="space-y-2">
+          <h1 className="text-3xl font-semibold tracking-tight">TOML Config Editor</h1>
+          <p className="text-zinc-500">Generate a form from a JSON Schema to edit TOML files.</p>
+        </header>
+
+        <section className="bg-white p-6 rounded-2xl shadow-sm border border-zinc-200 space-y-4">
+          <form onSubmit={handleLoadSchema} className="flex gap-4">
+            <div className="flex-1 space-y-1">
+              <label htmlFor="schemaUrl" className="text-sm font-medium text-zinc-700">JSON Schema URL</label>
+              <input
+                id="schemaUrl"
+                type="url"
+                value={schemaUrl}
+                onChange={(e) => setSchemaUrl(e.target.value)}
+                className="w-full px-3 py-2 border border-zinc-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                placeholder="https://example.com/schema.json"
+                required
+              />
+            </div>
+            <div className="flex items-end">
+              <button
+                type="submit"
+                disabled={loading}
+                className="px-4 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2 disabled:opacity-50 flex items-center gap-2"
+              >
+                {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : 'Load Schema'}
+              </button>
+            </div>
+          </form>
+
+          {error && (
+            <div className="p-4 bg-red-50 text-red-700 rounded-lg flex items-start gap-3 border border-red-100">
+              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <p className="text-sm">{error}</p>
+            </div>
+          )}
+        </section>
+
+        {schema && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <section className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-zinc-200">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-medium">Configuration Form</h2>
+                <div className="flex gap-3">
+                  <input
+                    type="file"
+                    accept=".toml"
+                    ref={fileInputRef}
+                    onChange={handleImportToml}
+                    className="hidden"
+                  />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-3 py-1.5 text-sm bg-zinc-100 text-zinc-700 rounded-md hover:bg-zinc-200 flex items-center gap-2 border border-zinc-300"
+                  >
+                    <Upload className="w-4 h-4" />
+                    Import TOML
+                  </button>
+                  <button
+                    onClick={handleExportToml}
+                    className="px-3 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 flex items-center gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    Export TOML
+                  </button>
+                </div>
+              </div>
+              
+              <div className="prose prose-zinc max-w-none">
+                <Form
+                  schema={schema}
+                  validator={validator}
+                  formData={formData}
+                  onChange={handleFormChange}
+                  className="rjsf-form"
+                >
+                  <div className="hidden" />
+                </Form>
+              </div>
+            </section>
+
+            <section className="bg-zinc-900 text-zinc-300 p-6 rounded-2xl shadow-sm border border-zinc-800 flex flex-col h-[600px]">
+              <h2 className="text-xl font-medium text-white mb-4">TOML Preview</h2>
+              <div className="flex-1 overflow-auto bg-black/50 rounded-lg p-4 font-mono text-sm">
+                <pre className="whitespace-pre-wrap break-all">
+                  {Object.keys(formData).length > 0 
+                    ? (() => {
+                        try {
+                          return toml.stringify(formData);
+                        } catch (e) {
+                          return '# Error generating TOML preview';
+                        }
+                      })()
+                    : '# No data yet'}
+                </pre>
+              </div>
+            </section>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
