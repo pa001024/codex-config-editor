@@ -4,6 +4,66 @@ import validator from '@rjsf/validator-ajv8';
 import * as toml from '@iarna/toml';
 import { Download, Upload, RefreshCw, AlertCircle } from 'lucide-react';
 
+function deriveSchemaOptionTitle(option: any, index: number) {
+  if (typeof option?.title === 'string' && option.title.trim()) {
+    return option.title;
+  }
+
+  if (Array.isArray(option?.enum) && option.enum.length === 1) {
+    return String(option.enum[0]);
+  }
+
+  if (option && 'const' in option) {
+    return String(option.const);
+  }
+
+  if (option?.type === 'object' && option.properties && typeof option.properties === 'object') {
+    const propertyNames = Object.keys(option.properties);
+    if (propertyNames.length > 0) {
+      return propertyNames.join(', ');
+    }
+  }
+
+  if (typeof option?.$ref === 'string') {
+    const refName = option.$ref.split('/').pop();
+    if (refName) {
+      return refName;
+    }
+  }
+
+  return `Option ${index + 1}`;
+}
+
+function normalizeSchemaForForm(value: any): any {
+  if (Array.isArray(value)) {
+    return value.map(normalizeSchemaForForm);
+  }
+
+  if (!value || typeof value !== 'object') {
+    return value;
+  }
+
+  const normalized = Object.fromEntries(
+    Object.entries(value).map(([key, child]) => [key, normalizeSchemaForForm(child)]),
+  );
+
+  for (const combinator of ['oneOf', 'anyOf'] as const) {
+    if (Array.isArray(normalized[combinator])) {
+      normalized[combinator] = normalized[combinator].map((option: any, index: number) => {
+        if (option && typeof option === 'object' && !option.title) {
+          return {
+            ...option,
+            title: deriveSchemaOptionTitle(option, index),
+          };
+        }
+        return option;
+      });
+    }
+  }
+
+  return normalized;
+}
+
 export default function App() {
   const [schemaUrl, setSchemaUrl] = useState('https://developers.openai.com/codex/config-schema.json');
   const [schema, setSchema] = useState<any>(null);
@@ -21,7 +81,7 @@ export default function App() {
         throw new Error(`Failed to fetch schema: ${response.statusText}`);
       }
       const data = await response.json();
-      setSchema(data);
+      setSchema(normalizeSchemaForForm(data));
     } catch (err: any) {
       setError(err.message || 'Failed to fetch schema');
       setSchema(null);
