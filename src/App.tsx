@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Form from '@rjsf/core';
 import validator from '@rjsf/validator-ajv8';
+import {
+  ariaDescribedByIds,
+  enumOptionsIndexForValue,
+  enumOptionsValueForIndex,
+  type WidgetProps,
+} from '@rjsf/utils';
 import * as toml from '@iarna/toml';
 import { Download, Upload, RefreshCw, AlertCircle } from 'lucide-react';
 
@@ -34,34 +40,90 @@ function deriveSchemaOptionTitle(option: any, index: number) {
   return `Option ${index + 1}`;
 }
 
-function normalizeSchemaForForm(value: any): any {
-  if (Array.isArray(value)) {
-    return value.map(normalizeSchemaForForm);
+function getSelectWidgetValue(event: React.SyntheticEvent<HTMLSelectElement>, multiple: boolean) {
+  if (multiple) {
+    return Array.from(event.currentTarget.options as HTMLCollectionOf<HTMLOptionElement>)
+      .filter((option) => option.selected)
+      .map((option) => option.value);
   }
 
-  if (!value || typeof value !== 'object') {
-    return value;
-  }
+  return event.currentTarget.value;
+}
 
-  const normalized = Object.fromEntries(
-    Object.entries(value).map(([key, child]) => [key, normalizeSchemaForForm(child)]),
-  );
+function CompatSelectWidget(props: WidgetProps) {
+  const {
+    schema,
+    id,
+    options,
+    value,
+    required,
+    disabled,
+    readonly,
+    multiple = false,
+    autofocus = false,
+    onChange,
+    onBlur,
+    onFocus,
+    placeholder,
+    htmlName,
+  } = props;
 
-  for (const combinator of ['oneOf', 'anyOf'] as const) {
-    if (Array.isArray(normalized[combinator])) {
-      normalized[combinator] = normalized[combinator].map((option: any, index: number) => {
-        if (option && typeof option === 'object' && !option.title) {
-          return {
-            ...option,
-            title: deriveSchemaOptionTitle(option, index),
-          };
+  const { enumOptions, enumDisabled, emptyValue: optEmptyVal } = options;
+  const emptyValue = multiple ? [] : '';
+  const schemaOptions = Array.isArray(schema.oneOf) ? schema.oneOf : Array.isArray(schema.anyOf) ? schema.anyOf : [];
+  const resolvedEnumOptions = Array.isArray(enumOptions)
+    ? enumOptions.map((option, index) => {
+        const isGenericLabel = typeof option.label === 'string' && /^Option \d+$/i.test(option.label);
+        if (!isGenericLabel) {
+          return option;
         }
-        return option;
-      });
-    }
-  }
 
-  return normalized;
+        return {
+          ...option,
+          label: deriveSchemaOptionTitle(schemaOptions[index], index),
+        };
+      })
+    : [];
+
+  const selectedIndexes = enumOptionsIndexForValue(value, resolvedEnumOptions, multiple);
+  const showPlaceholderOption = !multiple && schema.default === undefined;
+
+  return (
+    <select
+      id={id}
+      name={htmlName || id}
+      multiple={multiple}
+      role="combobox"
+      className="form-control"
+      value={typeof selectedIndexes === 'undefined' ? emptyValue : selectedIndexes}
+      required={required}
+      disabled={disabled || readonly}
+      autoFocus={autofocus}
+      onBlur={(event) => {
+        const newValue = getSelectWidgetValue(event, multiple);
+        onBlur(id, enumOptionsValueForIndex(newValue, resolvedEnumOptions, optEmptyVal));
+      }}
+      onFocus={(event) => {
+        const newValue = getSelectWidgetValue(event, multiple);
+        onFocus(id, enumOptionsValueForIndex(newValue, resolvedEnumOptions, optEmptyVal));
+      }}
+      onChange={(event) => {
+        const newValue = getSelectWidgetValue(event, multiple);
+        onChange(enumOptionsValueForIndex(newValue, resolvedEnumOptions, optEmptyVal));
+      }}
+      aria-describedby={ariaDescribedByIds(id)}
+    >
+      {showPlaceholderOption && <option value="">{placeholder}</option>}
+      {resolvedEnumOptions.map(({ value, label }, index) => {
+        const isOptionDisabled = enumDisabled && enumDisabled.includes(value);
+        return (
+          <option key={index} value={String(index)} disabled={isOptionDisabled}>
+            {label}
+          </option>
+        );
+      })}
+    </select>
+  );
 }
 
 export default function App() {
@@ -81,7 +143,7 @@ export default function App() {
         throw new Error(`Failed to fetch schema: ${response.statusText}`);
       }
       const data = await response.json();
-      setSchema(normalizeSchemaForForm(data));
+      setSchema(data);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch schema');
       setSchema(null);
@@ -220,6 +282,7 @@ export default function App() {
                   formData={formData}
                   onChange={handleFormChange}
                   className="rjsf-form"
+                  widgets={{ SelectWidget: CompatSelectWidget }}
                 >
                   <div className="hidden" />
                 </Form>
